@@ -46,7 +46,7 @@ Si la base ne répond pas, l'API renvoie une erreur 503 explicite, et sa sonde `
 - **Pourquoi** : validation automatique des données, documentation OpenAPI générée (`/api/docs`), code court et lisible ; SQLAlchemy permet de tester sur SQLite comme sur PostgreSQL.
 - **Compromis** : un seul processus par conteneur ; on augmente la capacité en ajoutant des instances, pas des processus.
 - **Quand choisir autrement** : fortes contraintes de performance, ou équipe déjà experte d'un autre écosystème.
-- **Vérifier** : 28 tests (`backend/tests/`), joués sur PostgreSQL 17.
+- **Vérifier** : 30 tests SQLite et 30 PostgreSQL 17 lors de la qualification du 22 novembre 2026 ; voir [CI applicative](ci-applicative.md).
 
 </details>
 
@@ -78,7 +78,7 @@ Si la base ne répond pas, l'API renvoie une erreur 503 explicite, et sa sonde `
 - **Problème** : pouvoir dire si le service fonctionne, et pourquoi il ne fonctionne pas.
 - **Choix** : deux sondes (`/health/live` : le processus répond ; `/health/ready` : la base répond), des métriques Prometheus sur `/metrics`, des journaux JSON avec un identifiant par requête.
 - **Pourquoi** : sans ces points d'accès, ni Docker, ni Kubernetes, ni Prometheus ne peuvent juger de l'état du service.
-- **Limites** : aucune supervision n'est encore branchée ; les alertes restent à construire (phase 5).
+- **Limites** : aucune supervision n'est encore branchée ; les alertes restent à construire (phase 7).
 
 </details>
 
@@ -94,12 +94,12 @@ Les étapes publiques se lisent ainsi : provisionnement reproductible, configura
 
 ## Docker Compose et K3s
 
-L'application tourne deux fois, sur deux serveurs indépendants.
+Dans la cible V3, l'application tournera deux fois, sur deux VM distinctes partageant le même hôte physique.
 
 - **Sur `srv-app`, avec Docker Engine et Compose (phase 4) :** c'est le service réel. Un fichier Compose décrit les trois conteneurs, leurs réseaux, le volume de la base et leurs sondes. systemd démarre le service `docker` au boot ; la politique de redémarrage `unless-stopped` relance ensuite les conteneurs, y compris après un arrêt imprévu. La sauvegarde et la restauration portent sur cette base.
-- **Sur `srv-k3s`, avec K3s (phase 7) :** K3s tire les mêmes images sur GHCR et en fait tourner une copie d'essai, avec sa propre base de test (données fictives, distinctes ; sauvegarde ponctuelle et restauration vérifiée avant un exercice de reconstruction). On y apprend ce qu'un orchestrateur ajoute : sondes, redémarrage, retrait du trafic, mise à jour progressive.
+- **Sur `srv-k3s`, avec K3s (phase 6) :** K3s tire les mêmes images sur GHCR et en fait tourner une copie d'essai, avec sa propre base de test (données fictives, distinctes ; sauvegarde ponctuelle et restauration vérifiée avant un exercice de reconstruction). On y apprend ce qu'un orchestrateur ajoute : sondes, redémarrage, retrait du trafic, mise à jour progressive.
 
-Les deux ne se voient pas. K3s garde son propre moteur, containerd, et ne pilote que ce qu'il lance lui-même : Docker n'y joue aucun rôle. Prometheus dans K3s sur `srv-k3s` collecte les métriques autorisées ; Grafana fournit les tableaux de bord et les alertes. Les images sont les mêmes (format OCI), donc ce qui s'apprend avec Compose (ports, volumes, variables, secrets, sondes) se retrouve dans K3s, sous d'autres noms.
+Les services et leurs données sont distincts ; les communications nécessaires à la supervision sont autorisées et filtrées. K3s garde son propre moteur, containerd, et ne pilote que ce qu'il lance lui-même : Docker n'y joue aucun rôle. Prometheus dans K3s sur `srv-k3s` collecte les métriques autorisées ; Grafana fournit les tableaux de bord et les alertes. Les images sont les mêmes (format OCI), donc ce qui s'apprend avec Compose (ports, volumes, variables, secrets, sondes) se retrouve dans K3s, sous d'autres noms.
 
 | Couche | Sur `srv-app` | Sur `srv-k3s` |
 | --- | --- | --- |

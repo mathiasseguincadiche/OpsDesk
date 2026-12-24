@@ -4,7 +4,7 @@
 # Avec un proxy frontal, contrôler son adresse de confiance avant d'utiliser real_ip.
 map $uri $opsdesk_auth_limit_key {
     default "";
-    ~^/api/auth/(login|register)$ $binary_remote_addr;
+    ~^/api/auth/(browser/)?(login|register)$ $binary_remote_addr;
 }
 limit_req_zone $opsdesk_auth_limit_key zone=opsdesk_auth:10m rate=10r/m;
 

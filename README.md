@@ -22,7 +22,7 @@ Rendre le service reproductible, observable et restaurable. Chaque jalon associe
 
 ## Mon rôle dans ce projet
 
-Je me forme à l’ingénierie DevOps, avec une spécialisation en automatisation des infrastructures. Mon périmètre couvre le réseau et le stockage, le provisionnement, la configuration, le déploiement et l’exploitation du laboratoire. Le socle applicatif a été développé avec l’aide d’outils d’IA, puis relu, testé et conteneurisé. [Provenance des travaux](docs/provenance.md) · [Preuves et limites](STATUS.md)
+OpsDesk est mon projet personnel de professionnalisation en ingénierie DevOps, spécialisé dans l’automatisation des infrastructures. Après quatre années en exploitation informatique, je souhaite mettre en pratique le provisionnement, la configuration, la livraison et l’exploitation d’un service. Je définis les objectifs et pilote le projet. Le socle applicatif, développé avec l’aide d’outils d’IA, sert de support ; la conception de la cible est validée et je construirai, qualifierai et documenterai personnellement son infrastructure. Les résultats effectivement obtenus seront distingués de ce qui reste à réaliser. [Provenance des travaux](docs/provenance.md) · [Preuves et limites](STATUS.md)
 
 ## Architecture
 

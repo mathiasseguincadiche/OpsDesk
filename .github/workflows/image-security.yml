@@ -12,6 +12,7 @@ on:
       - 'compose.yaml'
       - '.github/workflows/image-security.yml'
       - 'scripts/summarize_image_scans.py'
+      - 'scripts/test_summarize_image_scans.py'
   push:
     branches: [main]
     paths:
@@ -21,6 +22,7 @@ on:
       - 'compose.yaml'
       - '.github/workflows/image-security.yml'
       - 'scripts/summarize_image_scans.py'
+      - 'scripts/test_summarize_image_scans.py'
   schedule:
     - cron: '23 4 * * 1'
   workflow_dispatch:
@@ -66,27 +68,20 @@ jobs:
           trivy image --scanners vuln --image-src docker --severity HIGH,CRITICAL --format json --output scan-results/frontend.json localhost/opsdesk-frontend:2.0.0
           trivy image --scanners vuln --image-src docker --severity HIGH,CRITICAL --format json --output scan-results/postgresql.json localhost/opsdesk-db:17-alpine-secure
           trivy image --scanners vuln --image-src docker --severity HIGH,CRITICAL --format json --output scan-results/postgresql-amont.json docker.io/library/postgres:17-alpine
-      - name: Refuser les CVE HIGH et CRITICAL dans les trois images exécutées
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          findings = []
-          for name in ("api", "frontend", "postgresql"):
-              report = json.loads(Path(f"scan-results/{name}.json").read_text(encoding="utf-8"))
-              for result in report.get("Results", []):
-                  for item in result.get("Vulnerabilities", []) or []:
-                      if item.get("Severity") in ("HIGH", "CRITICAL"):
-                          findings.append((name, item.get("Severity"), item.get("VulnerabilityID")))
-          if findings:
-              raise SystemExit(f"Images retenues non conformes à la règle HIGH/CRITICAL : {findings[:30]}")
-          print("PASS : zéro HIGH et zéro CRITICAL sur les trois images retenues.")
-          PY
-      - name: Valider la structure JSON, signaler les risques et écrire le résumé
+      - name: Valider les rapports et écrire le résumé (comparatif inclus)
         run: |
           python3 -m unittest discover -s scripts -p 'test_summarize_image_scans.py'
           python3 scripts/summarize_image_scans.py scan-results/api.json scan-results/frontend.json scan-results/postgresql.json scan-results/postgresql-amont.json --output scan-results/resume.md
+      - name: Refuser les rapports invalides et les CVE HIGH/CRITICAL des trois images exécutées
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          from pathlib import Path
+          from summarize_image_scans import enforce_clean_reports
+
+          paths = [Path(f"scan-results/{name}.json") for name in ("api", "frontend", "postgresql")]
+          enforce_clean_reports(paths)
+          print("PASS : rapports valides, zéro HIGH et zéro CRITICAL sur les trois images retenues.")
+          PY
       - name: Conserver les rapports et les identifiants exacts
         if: always()
         uses: actions/upload-artifact@v7

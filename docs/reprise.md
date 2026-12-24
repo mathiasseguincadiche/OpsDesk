@@ -1,8 +1,8 @@
 # Reprise : retrouver les tickets après une panne
 
-Ce document dit comment décider d'une reprise, et comment la mener sans aggraver la situation. Mise à jour : 18 novembre 2026, pour la version 2.0.0.
+Ce document dit comment décider d'une reprise, et comment la mener sans aggraver la situation. Mise à jour documentaire : 23 décembre 2026, pour la version 2.0.0.
 
-**État** : le dispositif de sauvegarde et la restauration de la base d'OpsDesk sont **prévus, non réalisés**. La méthode ci-dessous a été démontrée sur une base de démonstration le 18 novembre 2026, pas encore sur OpsDesk.
+**État** : le dispositif de sauvegarde hors VM et la restauration personnelle sur Rocky restent **prévus, non réalisés**. La méthode a été démontrée sur une base de démonstration le 18 novembre puis sur la pile OpsDesk jetable en CI le 22 novembre 2026 ; ces preuves ne qualifient pas la reprise personnelle.
 
 ## Réparer le service ou restaurer les données ?
 
@@ -32,13 +32,15 @@ Principe retenu au [registre](architecture.md#décisions-retenues), à appliquer
 2. Vérifier qu'elle est lisible : `pg_restore --list`.
 3. La restaurer dans une **base vide**, sur une cible séparée de la base actuelle, avec `pg_restore --no-owner`, en utilisant les outils de PostgreSQL 17.
 4. Faire pointer l'API vers cette base, puis contrôler `/health/ready` et relire le ticket témoin dans l'interface.
-5. Seulement ensuite, décider du sort de l'ancienne base.
+5. Seulement ensuite, décider du sort de l'ancienne base. Même sur K3s, ne pas écraser la base d'essai existante : préparer une nouvelle base isolée (ou un conteneur distinct sur les ressources existantes), préserver l'état précédent et ne changer le pointage qu'après recette.
 
 Une restauration remet les données au point de la dernière sauvegarde exploitable. L'objectif de perte de données n'est atteint que si une sauvegarde assez récente a réussi et est exploitable ; une copie manquée ou corrompue peut accroître la perte. Mesurer l'âge du point de restauration au moment de la panne et les données manquantes, puis comparer au RPO. Avant de modifier la cible, confirmer explicitement l'identité de la base, son caractère isolé, la version des outils, l'intégrité de l'archive et le retour arrière. Redéployer une image ne restaure jamais un ticket.
 
 ## Ce qui a été démontré
 
 Le 18 novembre 2026, sur le poste de développement, avec deux conteneurs PostgreSQL 17.12 jetables : une base de 501 lignes sauvegardée par `pg_dump`, son empreinte relevée, restaurée par `pg_restore` dans une base vide d'un autre serveur, la ligne témoin retrouvée, la source intacte, le tout en 0,49 seconde. Les sorties sont reproduites dans la fiche Notion de l'exercice 11. Cette démonstration valide la méthode, pas la reprise d'OpsDesk.
+
+Le 22 novembre 2026, [la recette CI](https://github.com/mathiasseguincadiche/OpsDesk/actions/runs/45006326819) a restauré une sauvegarde OpsDesk de 17 tickets dans une base distincte, vérifié le ticket témoin et redémarré l'API sans perte observée ([preuve datée](../evidence/qualification/2026-11-22-restauration-ci.md)). Cette preuve sur données fictives ne démontre ni Borg externe, ni la récupération des clés/state, ni un RPO/RTO sur Rocky.
 
 ## Historique de la version 1
 
