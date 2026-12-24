@@ -28,7 +28,9 @@ La présentation est structurée en **deux phases complémentaires et six étape
 | **5. Tester et superviser** | Exécuter une copie d'essai indépendante du service principal ; collecter des métriques et tester les alertes et la charge en vérifiant l’absence d’impact sur le service | K3s pour l’essai et la supervision Prometheus/Grafana ; k6 à la demande depuis srv-admin |
 | **6. Sauvegarder hors des VM** | Protéger les données applicatives, conserver des copies indépendantes et démontrer une restauration contrôlée | Export PostgreSQL, transfert restreint, stockage externe et Borg |
 
-Le parcours d’apprentissage repose exclusivement sur Fedora et les trois VM de l’architecture : aucun serveur d’exercice ou de charge supplémentaire.
+Le parcours d’apprentissage **local** repose exclusivement sur Fedora et les trois VM de l’architecture : aucun serveur local d’exercice ou de charge supplémentaire. La recette personnelle sur le poste précède la création des VM.
+
+Le prolongement Microsoft Azure interviendra après qualification de ce laboratoire, dans un périmètre temporaire isolé, sans modifier la présentation en six étapes de la V3. Il reste prévu et non vérifié ; lire la [feuille de route](../ROADMAP.md).
 
 ## Principes transversaux
 
