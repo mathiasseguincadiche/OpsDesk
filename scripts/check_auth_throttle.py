@@ -32,6 +32,26 @@ for _ in range(26):
 if 429 not in codes:
     raise SystemExit(f"Limitation absente : 429 non observé dans {len(codes)} tentatives.")
 
+# Invalid payloads cannot reach the API's login counter. HTTP 429 on these
+# four routes therefore demonstrates the frontend's guard, not only the API's.
+for route in ("login", "register", "browser/login", "browser/register"):
+    seen = []
+    for _ in range(26):
+        request = urllib.request.Request(
+            f"{BASE}/api/auth/{route}", data=b"{}",
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                code = response.status
+        except urllib.error.HTTPError as error:
+            code = error.code
+        seen.append(code)
+        if code not in (422, 429):
+            raise SystemExit(f"Code inattendu sur {route} (charge volontairement invalide) : {code}")
+    if 429 not in seen:
+        raise SystemExit(f"Limitation du frontal absente sur {route}.")
+
 with urllib.request.urlopen(f"{BASE}/healthz", timeout=5) as response:
     if response.status != 200:
         raise SystemExit("La limitation d'authentification affecte une sonde publique.")

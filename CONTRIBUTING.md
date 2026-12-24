@@ -27,7 +27,7 @@ Les ports de démonstration sont liés à `127.0.0.1`. `docker compose down` con
 - Documentation et schémas : `python3 scripts/check_docs.py` ; relire également le rendu GitHub en clair, sombre et sur mobile.
 - InfraOps : ne pas prétendre qu'un plan, un lint ou une CI sur runner constitue un déploiement réussi sur Rocky. Exiger les [preuves et limites](docs/preuves.md).
 
-Le workflow actuel vérifie les contrats documentaires ; il ne construit ni ne publie les images applicatives et ne déploie pas OpsDesk.
+Les workflows actuels vérifient les contrats documentaires, construisent et qualifient les images sur des runners jetables, et analysent leur sécurité. Ils ne publient aucune image dans GHCR et ne déploient pas le laboratoire.
 
 ## Que fournir dans une pull request ?
 

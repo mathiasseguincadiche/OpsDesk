@@ -11,6 +11,6 @@ Le chiffrement, le cloisonnement des identités de transfert et l'indépendance 
 Protéger aussi le state Terraform, les identités de récupération et la CA interne. Une sauvegarde restaurable précède tout changement risqué.
 
 ## Vérification prévue
-Tester la restauration sur environnement isolé, les refus d'opérations non autorisées et les temps effectivement mesurés de reprise.
+Tester la restauration dans une base vide et séparée, sans écraser la base principale ni celle de la copie d'essai existante ; ne basculer une API qu'après contrôle du ticket témoin et possibilité d'abandon. Vérifier les refus d'opérations non autorisées et mesurer RPO/RTO. Vérifier également l'accès au support Borg indépendant et aux moyens de déchiffrement/récupération, l'intégrité de la sauvegarde du state et la disponibilité de la CA et des configurations requises. Une lecture ou extraction de contrôle n'est pas une preuve de reconstruction complète de l'hôte.
 
 **Périmètre public :** les identités de transfert, commandes forcées, chemins, rétentions exactes, horaires, clés et procédures de reprise restent privés.

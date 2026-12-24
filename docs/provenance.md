@@ -1,6 +1,6 @@
 # Provenance des éléments du dépôt
 
-Ce document dit d'où vient chaque partie du dépôt, et ce qui revient à la réalisation personnelle. Mise à jour : 18 novembre 2026.
+Ce document dit d'où vient chaque partie du dépôt, et ce qui revient à la réalisation personnelle. Mise à jour : 23 décembre 2026.
 
 ## Qui a fait quoi
 
@@ -10,7 +10,9 @@ Ce document dit d'où vient chaque partie du dépôt, et ce qui revient à la r�
 | Composants tiers : Python, FastAPI, SQLAlchemy, psycopg, React, Vite, Tailwind CSS, Recharts, nginx, PostgreSQL | Projets libres, sous leurs propres licences | La licence MIT du dépôt ne les remplace pas |
 | Documentation produit : README, architecture, référence technique, contrat applicatif | Rédigée avec l'aide d'un assistant d'IA, relue contre le code | Décisions validées par le propriétaire du projet |
 | Schémas v2 (`docs/diagrams/`) | Dessinés pour le projet avec Draw.io, sans logo de produit | Sources `.drawio` et visuels PNG ou SVG versionnés |
-| Infrastructure : laboratoire, Terraform, Ansible, fichier Compose de production, CI, K3s, supervision, sauvegarde | **À concevoir, écrire, exécuter et expliquer soi-même** | Réalisation à prouver par des résultats techniques datés ; rien n'est réalisé à ce jour |
+| Architecture V3 | Projet personnel : objectifs, choix et décisions validés par Mathias Seguin-Cadiche, avec assistance documentaire et technique | Conception validée ; pas de déploiement |
+| CI de qualification du socle et durcissements applicatifs | Contributions assistées ; tests et résultats traçables dans GitHub Actions | Fournis : distincts de la future chaîne personnelle de livraison |
+| Infrastructure : laboratoire, Terraform, Ansible, fichier Compose de production, CI de livraison, K3s, supervision, sauvegarde | **À construire, exécuter, vérifier et expliquer personnellement** | Réalisation à prouver par des résultats techniques datés ; infrastructure non réalisée |
 | Données de démonstration | Fictives : noms, adresses et tickets inventés | Aucune donnée réelle |
 
 ### Illustration de couverture GitHub
@@ -36,6 +38,7 @@ Les fichiers d'infrastructure de la v1 (Dockerfile, Terraform et Ansible locaux,
 | Question | Source de vérité | Quand la mettre à jour |
 | --- | --- | --- |
 | Découvrir le projet | [README](../README.md) et [index documentaire](README.md) | Quand le périmètre ou l'état change |
+| Ordre des phases techniques | [Feuille de route](../ROADMAP.md) | Après modification validée des dépendances ; synchroniser le parcours Notion |
 | Comprendre un choix | [Registre des décisions](architecture.md#décisions-retenues) | Après une vraie décision ; une raison inconnue n'est pas inventée |
 | Héberger ou exploiter l'application | [Contrat applicatif](contrat-applicatif.md) et [référence technique](reference-technique.md) | À chaque évolution de l'API ou de la configuration |
 | Formation personnelle | [Centre Notion](https://app.notion.com/p/3fc65721fa1881ad8325c8c4619c7223) | Hors du dépôt public ; cours, exercices et évaluations dans Notion |
@@ -47,6 +50,6 @@ Avant de déplacer un fichier, recenser ses liens entrants.
 
 ## Vocabulaire
 
-- **Hôte** : le poste Fedora. **Invité** : une des trois VM Rocky Linux (`srv-ops`, `srv-app`, `srv-k3s`).
+- **Hôte** : le poste Fedora. **Invité** : une des trois VM Rocky Linux (`srv-admin`, `srv-app`, `srv-k3s`).
 - **Application** : le programme fourni. **Infrastructure personnelle** : ce que l'on construit soi-même. **Référence historique** : un essai daté de la version 1.
 - **Réalisé** : l'élément existe. **Vérifié** : un contrôle daté et traçable l'a confirmé. **L3** : une tâche nouvelle réussie et vérifiée séparément.

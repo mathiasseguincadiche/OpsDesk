@@ -56,8 +56,8 @@ Les noms sont ceux des services de `compose.yaml` ; Compose nomme les conteneurs
 | `JWT_EXPIRE_MINUTES` | `720` | Durée d'une session |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@opsdesk.local` / — | Premier administrateur, créé si aucun n'existe |
 | `SEED_DEMO_DATA` | `true` | Données fictives uniquement en développement ; **obligatoirement `false` en production (sinon démarrage refusé)** |
-| `ALLOW_REGISTRATION` | `true` | Inscription libre depuis la page de connexion |
-| `ENVIRONMENT` | `development` | `production` exige des secrets distincts, non factices et `SEED_DEMO_DATA=false` |
+| `ALLOW_REGISTRATION` | `true` | Inscription libre en développement ; obligatoirement `false` en production |
+| `ENVIRONMENT` | `development` (réglages Python) ; `production` (image API) | `production` exige des secrets distincts, non factices, `SEED_DEMO_DATA=false` et `ALLOW_REGISTRATION=false` |
 | `LOG_LEVEL` / `LOG_FORMAT` | `INFO` / `json` | Journaux (`json` ou `text`) |
 | `DB_POOL_SIZE` | `5` | Taille du pool de connexions |
 | `CORS_ORIGINS` | vide | Origines autorisées si le frontend est servi sur un autre domaine |
@@ -71,10 +71,12 @@ Le frontend n'a qu'une variable : `BACKEND_URL`.
 **Ce que l'application impose**
 
 - **Noms sur le réseau.** Compose inscrit chaque service dans le DNS de son réseau sous son nom. Le frontend cherche l'API sous le nom `backend` (`BACKEND_URL`), et l'API cherche la base sous `DB_HOST` : garder ces noms de service, ou adapter les deux variables.
-- **Ordre de démarrage.** `depends_on` avec `condition: service_healthy` fait attendre l'API jusqu'à ce que la base soit prête, et nginx jusqu'à ce que l'API le soit. Sans cet ordre, l'API réessaie la base pendant environ une minute et nginx suit l'API dès qu'elle apparaît : la pile finit par démarrer, mais plus lentement et avec des erreurs dans les journaux.
+- **Ordre de démarrage.** `depends_on` avec `condition: service_healthy` fait attendre l'API jusqu'à ce que la base soit prête, et nginx jusqu'à ce que l'API le soit. Sans cet ordre, l'API réessaie la base pendant environ une minute et nginx suit l'API dès qu'elle apparaît. En production, la base disponible ne suffit pas : l'API refuse un schéma absent ou divergent.
+- **Migrations de production.** Avant le démarrage de l'API, confirmer l'identité de la base et les secrets, désactiver les données de démonstration et les inscriptions, contrôler la sauvegarde préalable si la base existe, exécuter l'opération Alembic dédiée avec la même image cible et vérifier la révision. Voir [la procédure de migrations](migrations.md). Ne jamais exécuter en parallèle une migration depuis chaque réplica.
+- **HTTPS de production.** Le frontend fourni est HTTP sur 8080 ; construire la terminaison TLS conforme à [ADR-04](adr/ADR-04-reseau-tls.md), conserver les sondes internes et routes métier, les certificats et clés hors Git, vérifier la confiance, les en-têtes de proxy et les protections du navigateur. Tester avec des comptes autorisés, pas les identifiants fictifs de `scripts/smoke.py`.
 - **Sondes de santé.** Les deux images portent un `HEALTHCHECK`, que Docker applique. Le redéclarer dans le fichier Compose le rend visible et réglable sans reconstruire l'image. L'API a deux sondes : `/health/live` pour dire si le processus vit, `/health/ready` pour dire s'il peut servir. Une sonde Docker qui viserait `/health/ready` marquerait l'API malade à chaque coupure de la base.
-- **Secrets.** Chaque secret de l'API accepte la forme `*_FILE`. Les valeurs peuvent être lues à partir de fichiers montés avec des droits stricts dans le conteneur. Les chemins réels, modes d'injection et droits d'exploitation ne sont pas publiés ; ils devront être testés sur la cible.
-- **Sans root dans le conteneur.** Les images tournent avec un utilisateur non privilégié (10001 pour l'API, 101 pour nginx) et écoutent sur des ports supérieurs à 1024. `no-new-privileges` empêche un processus d'y regagner des droits ; il a été vérifié le 18 novembre 2026 sur les trois services.
+- **Secrets.** Les secrets `DB_PASSWORD`, `JWT_SECRET` et `ADMIN_PASSWORD` acceptent la forme `*_FILE`. Les valeurs peuvent être lues à partir de fichiers montés avec des droits stricts dans le conteneur. Les chemins réels, modes d'injection et droits d'exploitation ne sont pas publiés ; ils devront être testés sur la cible.
+- **Sans root dans le conteneur.** L'API (10001) et nginx (101) s'exécutent avec un utilisateur non privilégié. L'image PostgreSQL dérivée conserve l'initialisation amont et le passage à l'utilisateur `postgres` pour le serveur. Les trois écoutent sur des ports supérieurs à 1024. `no-new-privileges` empêche un processus d'y regagner des droits ; il a été vérifié le 18 novembre 2026 sur les trois services.
 
 **Ce que Docker impose au serveur**
 
@@ -83,7 +85,7 @@ Le frontend n'a qu'une variable : `BACKEND_URL`.
 - **SELinux.** Le démon n'applique SELinux aux conteneurs que si `"selinux-enabled": true` figure dans `/etc/docker/daemon.json` ; `docker info` doit alors afficher `selinux` dans ses options de sécurité. Un dossier du serveur monté dans un conteneur doit porter le bon contexte : l'option `:Z` le réétiquette pour ce seul conteneur. Un volume nommé n'en a pas besoin.
 - **Journaux.** Le pilote par défaut, `json-file`, ne fait tourner ses fichiers que si on le lui demande (`max-size`, `max-file`, dans le fichier Compose ou dans `daemon.json`). Lecture : `docker compose logs backend`. Le pilote `journald` est une autre option : les journaux se lisent alors avec `journalctl CONTAINER_NAME=…`.
 - **Démarrage au boot.** systemd démarre le service `docker` s'il est activé (`systemctl enable docker`). Docker relance ensuite les conteneurs dont la politique est `unless-stopped`, sauf ceux arrêtés à la main. Aucune unité systemd propre à OpsDesk n'est nécessaire.
-- **Mises à jour.** Aucune mise à jour automatique : on change le digest de l'image dans le fichier, puis `docker compose pull` et `docker compose up -d`. Compose ne recrée que les services dont la définition ou l'image a changé.
+- **Mises à jour.** Aucune mise à jour automatique : on choisit le lot de digests approuvé et vérifie la compatibilité des migrations, puis on orchestre la mise à jour et les contrôles avec Compose. `docker compose pull` et `docker compose up -d` seuls ne constituent pas une procédure complète de mise en service. Compose ne recrée que les services dont la définition ou l'image a changé.
 
 ## Lancer les essais locaux
 

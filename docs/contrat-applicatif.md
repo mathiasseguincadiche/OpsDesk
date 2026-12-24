@@ -2,7 +2,7 @@
 
 Ce document dit ce que l'application **exige** et ce qu'elle **garantit**, pour quiconque doit l'héberger, l'exploiter ou la faire évoluer. Il ne choisit pas l'infrastructure : les choix retenus sont dans le [registre des décisions](architecture.md#décisions-retenues), et le détail des réglages dans la [référence technique](reference-technique.md).
 
-Version décrite : **OpsDesk 2.0.0**. Mise à jour : 18 novembre 2026, par relecture du code de `backend/`, `frontend/` et de `compose.yaml`. L'état de chaque vérification est tenu dans [STATUS.md](../STATUS.md).
+Version décrite : **OpsDesk 2.0.0**. Mise à jour documentaire : 23 décembre 2026, par relecture du code de `backend/`, `frontend/`, `compose.yaml` et des contrôles CI. L'état de chaque vérification est tenu dans [STATUS.md](../STATUS.md).
 
 ## 1. Présentation
 
@@ -29,12 +29,14 @@ Scénario de référence : un collaborateur crée un ticket, un agent le prend e
 
 ### Référence de l'API locale fournie
 
-Toutes les routes métier sont sous `/api` et attendent un jeton (`Authorization: Bearer …`), sauf la connexion, l'inscription et `/api/auth/config`. La documentation interactive est servie sur `/api/docs`.
+Les routes métier protégées sous `/api` acceptent un jeton Bearer ou la session navigateur par cookie HttpOnly. Pour les écritures authentifiées par cookie, le jeton CSRF lié à la session est obligatoire. La documentation interactive est servie sur `/api/docs`.
 
 | Méthode et route | Rôle minimal | Effet |
 | --- | --- | --- |
 | `POST /api/auth/login` | aucun | Renvoie un jeton et le compte |
 | `POST /api/auth/register` | aucun | Crée un compte `user` (si l'inscription est ouverte) |
+| `POST /api/auth/browser/login` ; `POST /api/auth/browser/register` | aucun | Session par cookies ; inscription seulement si ouverte |
+| `POST /api/auth/browser/logout` | aucun | Efface les cookies de session |
 | `GET /api/auth/me` ; `PUT /api/auth/me/password` | connecté | Profil ; changement de mot de passe |
 | `GET /api/auth/config` | aucun | Réglages publics (inscription ouverte ou non) |
 | `GET /api/tickets` ; `POST /api/tickets` | connecté | Liste (ses tickets pour un `user`, tous pour le support) ; création |
@@ -62,16 +64,18 @@ API en Python 3.13 avec FastAPI, SQLAlchemy 2 et psycopg 3. Interface en TypeScr
 
 ## 6. Dépendances
 
-| Partie | Dépendances directes (versions figées) |
+| Partie | Sources de vérité des dépendances |
 | --- | --- |
-| API (`backend/requirements.txt`) | fastapi 0.163.2, uvicorn 0.54.0, sqlalchemy 2.1.9, psycopg 3.3.9, pydantic 2.14.3, pydantic-settings 2.16.3, PyJWT 2.15.1, prometheus-client 0.26.0 |
-| Interface (`frontend/package.json`) | react 19.3.1, react-router-dom 7.18.5, recharts 3.11.0, tailwindcss 4.3.5, typescript 5.9.3, vite 8.3.8 |
+| API | [requirements.txt](../backend/requirements.txt) : FastAPI, Uvicorn, SQLAlchemy, psycopg, Pydantic, PyJWT, prometheus-client, Alembic |
+| Interface | [package.json](../frontend/package.json) et [package-lock.json](../frontend/package-lock.json) : React, React Router, Recharts, Tailwind CSS, TypeScript, Vite |
+
+Consulter les fichiers de la révision qualifiée pour les numéros exacts ; ne pas recopier une liste de versions qui dériverait au fil de Dependabot.
 
 ## 7. Versions compatibles
 
 | Élément | Version de référence | Remarque |
 | --- | --- | --- |
-| Python (image de l'API) | 3.13 | `python:3.13-slim` |
+| Python (image de l'API) | 3.13 | `python:3.13-alpine` |
 | Node (construction de l'interface) | 22 | Seulement à la construction |
 | nginx (image de l'interface) | 1.29 | `nginxinc/nginx-unprivileged:1.29-alpine` |
 | PostgreSQL | 17 | Testé sur PostgreSQL 17 ; SQLite seulement pour le développement et les tests |
@@ -95,11 +99,11 @@ Sans conteneur, API sur SQLite et interface avec Vite : voir la section [Dévelo
 | `backend` | 8000 | HTTP | Pile locale : boucle locale uniquement ; cible serveur initiale : supervision autorisée, puis restriction aux métriques à mettre en œuvre |
 | `db` | 5432 | PostgreSQL | Jamais publié |
 
-Aucun port privilégié ; aucun TLS dans l'application : HTTPS, s'il est voulu, se termine devant elle.
+Les conteneurs fournis écoutent sur des ports non privilégiés. HTTPS est obligatoire sur la cible serveur ; la configuration TLS de production reste à réaliser selon [ADR-04](adr/ADR-04-reseau-tls.md).
 
 ## 10. Paramètres de configuration
 
-Toute la configuration passe par des variables d'environnement ; aucun fichier de configuration n'est lu au démarrage. Chaque secret accepte aussi une forme `*_FILE` qui lit sa valeur dans un fichier : c'est la forme attendue des secrets de Compose et de Kubernetes.
+Toute la configuration passe par des variables d'environnement ; aucun fichier de configuration n'est lu au démarrage. `DB_PASSWORD`, `JWT_SECRET` et `ADMIN_PASSWORD` acceptent aussi une forme `*_FILE` qui lit leur valeur dans un fichier : c'est la forme attendue des secrets de Compose et de Kubernetes.
 
 ## 11. Variables d'environnement
 
@@ -111,9 +115,9 @@ Toute la configuration passe par des variables d'environnement ; aucun fichier d
 | `JWT_SECRET` (`_FILE`) | aléatoire en développement | Signature des jetons, 32 caractères au moins ; obligatoire en production |
 | `JWT_EXPIRE_MINUTES` | `720` | Durée d'une session |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` (`_FILE`) | `admin@opsdesk.local`, — | Premier administrateur, créé s'il n'en existe aucun |
-| `ALLOW_REGISTRATION` | `true` | Inscription libre |
+| `ALLOW_REGISTRATION` | `true` | Inscription libre en développement ; doit être `false` en production |
 | `SEED_DEMO_DATA` | `true` | Données fictives si la base est vide ; **doit être `false` en production, sinon démarrage refusé** |
-| `ENVIRONMENT` | `development` | `production` exige JWT (32 caractères au moins), admin et DB (sauf `DATABASE_URL` explicite), distincts et non factices |
+| `ENVIRONMENT` | `development` dans les réglages Python ; `production` dans l'image API | `production` exige JWT (32 caractères au moins), admin et DB (sauf `DATABASE_URL` explicite), distincts et non factices ; `ALLOW_REGISTRATION=false`, `SEED_DEMO_DATA=false` |
 | `LOG_LEVEL`, `LOG_FORMAT` | `INFO`, `json` | Journaux |
 | `CORS_ORIGINS` | vide | Origines autorisées si l'interface est servie ailleurs |
 | `APP_VERSION`, `APP_REVISION` | `2.0.0`, `dev` | Identité affichée par `/version` et les sondes |
@@ -125,7 +129,7 @@ Un seul stockage persistant : le dossier de données de PostgreSQL. L'API et l'i
 
 ## 13. Base de données
 
-PostgreSQL 17, une base, quatre tables :
+PostgreSQL 17, une base, cinq tables applicatives et la table de suivi Alembic :
 
 | Table | Contenu |
 | --- | --- |
@@ -133,14 +137,16 @@ PostgreSQL 17, une base, quatre tables :
 | `tickets` | Titre (3 à 120 caractères), description, statut, priorité (`low` à `critical`), catégorie, demandeur, agent assigné, dates |
 | `comments` | Commentaires d'un ticket, supprimés avec lui |
 | `ticket_events` | Historique d'un ticket : création, changements de statut, assignations |
+| `login_throttle` | Compteur partagé des tentatives de connexion, sans conserver l'adresse en clair |
+| `alembic_version` | Révision du schéma lors des migrations |
 
 ## 14. Migrations
 
-Il n'y a pas encore d'outil de migration (à concevoir avant toute évolution de schéma, [suivi #68](https://github.com/mathiasseguincadiche/OpsDesk/issues/68)). Au démarrage, l'API crée les tables absentes (`create_all`) et ne modifie jamais une table existante. Conséquence : une version qui changerait le schéma devra fournir sa propre migration, et son retour arrière demandera une restauration de la base. La version 2.0.0 n'a qu'un seul schéma.
+Alembic versionne le schéma ; les deux révisions initiales sont livrées dans l'image API. Le mode développement crée les tables manquantes, mais en production l'API refuse de démarrer tant que la révision attendue est absente ou divergente. Appliquer et vérifier les migrations dans une opération dédiée, avec l'image de la version cible, sur une base identifiée et protégée. Ne pas exécuter une migration automatiquement dans chaque réplica. Consulter [Migrations versionnées](migrations.md) pour le cas d'une base vierge ou préexistante et la procédure de retour arrière.
 
 ## 15. Données persistantes et démonstration
 
-Au premier démarrage sur une base vide, l'API crée le premier administrateur, puis, si `SEED_DEMO_DATA=true`, cinq comptes de démonstration (deux agents, trois collaborateurs, mot de passe commun défini dans `backend/app/bootstrap.py`) et des tickets fictifs. L'opération est rejouable sans effet ; un verrou consultatif PostgreSQL évite les conflits quand plusieurs instances démarrent ensemble. En service réel, définir explicitement `SEED_DEMO_DATA=false` : en mode `production`, toute autre configuration est refusée au démarrage.
+Au premier démarrage sur une base dont le schéma est prêt, l'API crée le premier administrateur, puis, si `SEED_DEMO_DATA=true`, cinq comptes de démonstration (deux agents, trois collaborateurs, mot de passe commun défini dans `backend/app/bootstrap.py`) et des tickets fictifs. L'opération est rejouable sans effet ; un verrou consultatif PostgreSQL évite les conflits quand plusieurs instances démarrent ensemble. En service réel, définir explicitement `SEED_DEMO_DATA=false` : en mode `production`, toute autre configuration est refusée au démarrage.
 
 ## 16. Endpoints de santé
 
@@ -162,7 +168,7 @@ Les tests de l'API sont dans `backend/tests/` : authentification, rôles et visi
 
 ## 19. Tests fonctionnels
 
-`scripts/smoke.py` rejoue un parcours complet à travers nginx (sondes, page d'accueil et en-tête CSP, `/metrics` bloqué, refus sans jeton, connexion d'un agent et d'une collaboratrice, création d'un ticket, prise en charge, commentaire, résolution puis clôture par la demandeuse, statistiques) et se termine par `ALL GOOD`. Dernier contrôle consigné : réussi sur la pile locale le 18 novembre 2026. L'interface n'a pas de test automatisé : elle a été vérifiée à la main dans un navigateur.
+`scripts/smoke.py` rejoue un parcours complet à travers nginx (sondes, page d'accueil et en-tête CSP, `/metrics` bloqué, refus sans jeton, connexion d'un agent et d'une collaboratrice, création d'un ticket, prise en charge, commentaire, résolution puis clôture par la demandeuse, statistiques) et se termine par `ALL GOOD`. Dernier contrôle consigné : réussi sur la pile locale le 18 novembre 2026. La recette automatisée Chromium vérifie aussi la vraie interface, les cookies, le CSRF, les tickets et la déconnexion sur runner. Voir [CI applicative](ci-applicative.md) ; l'appareil physique et la cible Rocky restent non qualifiés.
 
 ## 20. Commandes de vérification
 
@@ -206,15 +212,15 @@ L'API et l'interface sont livrées ensemble, sous le même numéro de version, e
 
 ## 25. Contraintes de mise à jour
 
-L'API attend la base au démarrage (30 tentatives espacées de 2 secondes) : l'ordre de démarrage n'est pas critique. La recréation du conteneur de l’API interrompt brièvement les requêtes : environ 2 secondes dans l’essai local du 18 novembre 2026, sans garantie pour un autre scénario. Lors d’une API indisponible, nginx peut répondre `502` (connexion impossible) ou `504` (délai dépassé). Le délai de connexion au backend est limité à 3 secondes ; le délai de lecture reste à 30 secondes. L’interface suit la nouvelle adresse de l’API sans redémarrage. Le réglage a été qualifié le 19 novembre sur un runner jetable : API arrêtée, `504` en 3,003651 s, puis retour à la disponibilité ([preuve](../STATUS.md)).
+L'API attend la base au démarrage (30 tentatives espacées de 2 secondes), mais en production la disponibilité PostgreSQL ne suffit pas : la migration attendue doit être appliquée et vérifiée avant le démarrage de l'API. La recréation du conteneur de l’API interrompt brièvement les requêtes : environ 2 secondes dans l’essai local du 18 novembre 2026, sans garantie pour un autre scénario. Lors d’une API indisponible, nginx peut répondre `502` (connexion impossible) ou `504` (délai dépassé). Le délai de connexion au backend est limité à 3 secondes ; le délai de lecture reste à 30 secondes. L’interface suit la nouvelle adresse de l’API sans redémarrage. Le réglage a été qualifié le 19 novembre sur un runner jetable : API arrêtée, `504` en 3,003651 s, puis retour à la disponibilité ([preuve](../STATUS.md)).
 
 ## 26. Conditions de rollback
 
-Revenir à l'image précédente suffit tant que le schéma de la base n'a pas changé, ce qui est le cas pour toutes les versions 2.0.x. Une future version qui modifierait le schéma imposerait une sauvegarde avant mise à jour, et une restauration en cas de retour arrière (point 14).
+Ne revenir au lot d'images précédent qu'après vérification de sa compatibilité avec la révision de la base et des données écrites depuis la mise à jour. Une migration incompatible peut imposer une restauration isolée de la sauvegarde validée, ce qui implique une décision explicite sur les écritures perdues. Voir [Migrations](migrations.md) et [Reprise](reprise.md).
 
 ## 27. Conditions de sauvegarde et restauration
 
-Seule la base est à sauvegarder. Méthode attendue : `pg_dump` au format custom, cohérent sans arrêt du service, puis `pg_restore` dans une base vide, avec `--no-owner` si les rôles diffèrent. Le `pg_restore` doit être d'une version au moins égale au `pg_dump`. Les secrets (`DB_PASSWORD`, `JWT_SECRET`, `ADMIN_PASSWORD`) se conservent à part : sans le même `JWT_SECRET`, les sessions sont simplement à rouvrir ; sans le mot de passe de la base, la restauration se fait avec un nouveau. La méthode a été démontrée sur une base de démonstration le 18 novembre 2026 ; la restauration de la base d'OpsDesk elle-même reste à faire (exercice 11).
+La base constitue l'état persistant applicatif ; les secrets et la configuration nécessaires à la reprise doivent aussi être protégés séparément. Méthode attendue : `pg_dump` au format custom, cohérent sans arrêt du service, puis `pg_restore` dans une base vide, avec `--no-owner` si les rôles diffèrent. Le `pg_restore` doit être d'une version au moins égale au `pg_dump`. Les secrets (`DB_PASSWORD`, `JWT_SECRET`, `ADMIN_PASSWORD`) se conservent à part : sans le même `JWT_SECRET`, les sessions sont simplement à rouvrir ; sans le mot de passe de la base, la restauration se fait avec un nouveau. La méthode a été démontrée le 18 novembre 2026 puis sur une base OpsDesk fictive sur runner le 22 novembre. La sauvegarde hors VM et la restauration de l'infrastructure personnelle restent à prouver ; voir [Reprise](reprise.md).
 
 ## 28. Dépendances externes
 
@@ -222,10 +228,10 @@ Aucune à l'exécution : ni service tiers, ni appel sortant, ni police ou script
 
 ## 29. Limites connues
 
-- Pas d'outil de migration du schéma.
+- Migrations et restauration qualifiées sur des bases jetables ; reprise et migration de données réelles non vérifiées.
 - Pas de renouvellement de jeton ni d'authentification à deux facteurs.
 - Pas de pièces jointes aux tickets, pas de notification par e-mail.
-- Pas de test automatisé de l'interface.
+- Recette Chromium automatisée disponible ; appareils physiques et HTTPS serveur non vérifiés.
 - Une seule instance de base : point unique de défaillance.
 - Non mesurée sous charge.
 
@@ -235,10 +241,11 @@ L'application est reçue sur une cible quand, sur cette cible et avec une date :
 
 1. les trois conteneurs sont sains ;
 2. `/health/ready` répond `200` avec `"database":"up"`, à travers nginx ;
-3. `scripts/smoke.py` se termine par `ALL GOOD` ;
+3. le parcours métier est vérifié avec des comptes et tickets de test autorisés ; `scripts/smoke.py` se termine par `ALL GOOD` uniquement sur la pile de démonstration, car il utilise les comptes fictifs ;
 4. un ticket témoin créé est relu après redémarrage des trois conteneurs ;
 5. `/version` affiche la version attendue ;
-6. `/metrics` n'est pas joignable par le port 8080 ;
-7. aucun secret n'apparaît dans les images, le dépôt ou les journaux.
+6. `/metrics` n'est pas joignable par le frontal utilisateur ; seul le consommateur de supervision autorisé peut collecter les métriques ;
+7. aucun secret n'apparaît dans les images, le dépôt ou les journaux dans le périmètre inspecté ;
+8. pour la cible serveur : mode production, migration vérifiée, certificat HTTPS valide sans contournement, session Secure/CSRF, flux autorisés et refusés ; comparer commit, digests et version effectivement déployée.
 
-État au 19 novembre 2026 : sur la pile de référence exécutée sur runner jetable, critères 1 à 6 vérifiés (ticket n°18 relu après recréation des conteneurs). Les scans distincts de la revue V26 ont été exécutés ; des vulnérabilités résiduelles interdisent une qualification de sécurité ([suivi](https://github.com/mathiasseguincadiche/OpsDesk/issues/51)). Aucune cible d’infrastructure n’a encore été reçue. Voir [STATUS.md](../STATUS.md).
+État au 19 novembre 2026 : sur la pile de référence exécutée sur runner jetable, critères 1 à 6 vérifiés (ticket n°18 relu après recréation des conteneurs). Les scans V26 sont historiques ; les scans ultérieurs bloquent HIGH/CRITICAL sur les trois images retenues ([#51 clôturée dans ce périmètre](https://github.com/mathiasseguincadiche/OpsDesk/issues/51)). La qualification de sécurité de l'infrastructure et des flux réels reste à effectuer. Aucune cible d’infrastructure n’a encore été reçue. Voir [STATUS.md](../STATUS.md).
