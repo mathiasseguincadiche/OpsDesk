@@ -1,6 +1,6 @@
 # Documentation technique d'OpsDesk
 
-Le présent dossier documente le **produit** : son contrat, son architecture, sa mise en route, son exploitation, sa sécurité et les preuves associées. Les cours, exercices, corrigés, évaluations et modèles personnels sont dans le [wiki Notion OpsDesk](https://app.notion.com/p/3fc65721fa1881ad8325c8c4619c7223) et ne constituent pas la documentation publique de ce dépôt.
+Le présent dossier documente le **produit** : son contrat, son architecture, sa mise en route, son exploitation, sa sécurité et les preuves associées. Cette documentation professionnelle forme le portfolio technique. Le [wiki Notion OpsDesk](https://app.notion.com/p/3fc65721fa1881ad8325c8c4619c7223) est le référentiel privé d'apprentissage, de compréhension et de transmission : cours, exercices, corrigés, évaluations, notes et preuves brutes. Il ne constitue pas la documentation publique du dépôt.
 
 ## Comprendre le produit
 
@@ -27,7 +27,7 @@ Le présent dossier documente le **produit** : son contrat, son architecture, sa
 - [CI applicative](ci-applicative.md) — tests API, build frontend et smoke sur runners jetables.
 - [État réel](../STATUS.md) — avancement, contrôles effectués et limites.
 - [Preuves techniques](preuves.md) — comment interpréter les rapports et reproduire les contrôles.
-- [Feuille de route technique](../ROADMAP.md) — composants à construire, jalons et conditions de réception.
+- [Feuille de route technique](../ROADMAP.md) — recette personnelle locale, jalons d'infrastructure et prolongement Microsoft Azure prévu.
 - [Journal des changements](../CHANGELOG.md) — historique des évolutions.
 - [Contribuer](../CONTRIBUTING.md) — changements, tests, sécurité et pull requests.
 - [Politique de sécurité](../SECURITY.md) — signalement et périmètre d'utilisation.

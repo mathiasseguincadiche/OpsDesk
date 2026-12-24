@@ -1,6 +1,6 @@
 # État d’OpsDesk
 
-Révision documentaire : 23 décembre 2026, heure Martinique. Sont distingués **avancement** (prévu, en cours, réalisé, abandonné) et **contrôle** (vérifié, échec constaté, non vérifié). Le socle fourni n'est pas la réalisation personnelle.
+Révision documentaire : 24 décembre 2026, heure Martinique. Sont distingués **avancement** (prévu, en cours, réalisé, abandonné) et **contrôle** (vérifié, échec constaté, non vérifié). Le socle fourni n'est pas la réalisation personnelle.
 
 **En bref :** le socle FastAPI/React/PostgreSQL fonctionne sur runner Ubuntu ; l'infrastructure Rocky, la livraison et l'exploitation restent à construire. La recette du socle est réussie ; le scan des images **exécutées** indique zéro HIGH/CRITICAL au 22 novembre. La qualification de production réelle demeure à réaliser. Laboratoire privé uniquement.
 
@@ -50,7 +50,7 @@ Sur `main` au commit `2ad0bfb987e339dd705d8db765e47563aeae71bd`, [Application qu
 
 ## Architecture V3 — décisions validées, réalisation non commencée
 
-Le 25 novembre 2026, **Architecture OpsDesk V3** remplace la V2 d’infrastructure du 22 novembre, sans changer l’application V2. [Sept ADR](docs/adr/README.md), [flux V3](docs/architecture-v3-flux.md) et [phases 0 à 10](docs/architecture-v3-deploiement.md) décrivent la cible : Terraform et Ansible sur Fedora, cloud-init minimal, inventaire issu des outputs, trois VM Rocky (`srv-app`, `srv-admin`, `srv-k3s`), administration et k6 sur srv-admin, supervision et copie d’essai sur srv-k3s. HTTPS, GHCR privé par digest, Vault, Borg externe chiffré et notifications Grafana par e-mail sont conservés. Le parcours pédagogique est recentré sur ces trois VM ; aucune VM supplémentaire n’est prévue. Le 23 décembre, l'ordre des phases a été clarifié dans [ROADMAP](ROADMAP.md) : livraison avant copie d'essai, observabilité ensuite, sauvegarde et restauration avant maintenance. Ces clarifications ne constituent pas une réalisation. Aucun provisionnement ni contrôle Fedora/Rocky n’a été effectué. Les deux sources V3 disposent d’un export natif en CI ; l’inspection visuelle humaine reste à effectuer. La recette applicative et le scan Trivy du 25 novembre sur le commit `8fab9a429da217c13850c889af22982414864618` ont réussi ([CI](https://github.com/mathiasseguincadiche/OpsDesk/actions/runs/45708866746), [sécurité](https://github.com/mathiasseguincadiche/OpsDesk/actions/runs/45708866662)).
+Le 25 novembre 2026, **Architecture OpsDesk V3** remplace la V2 d’infrastructure du 22 novembre, sans changer l’application V2. [Sept ADR](docs/adr/README.md), [flux V3](docs/architecture-v3-flux.md) et [phases 0 à 10](docs/architecture-v3-deploiement.md) décrivent la cible : Terraform et Ansible sur Fedora, cloud-init minimal, inventaire issu des outputs, trois VM Rocky (`srv-app`, `srv-admin`, `srv-k3s`), administration et k6 sur srv-admin, supervision et copie d’essai sur srv-k3s. HTTPS, GHCR privé par digest, Vault, Borg externe chiffré et notifications Grafana par e-mail sont conservés. Le parcours pédagogique du laboratoire local est recentré sur ces trois VM ; aucune VM locale supplémentaire n’est prévue. Le 23 décembre, l'ordre des phases a été clarifié dans [ROADMAP](ROADMAP.md) : livraison avant copie d'essai, observabilité ensuite, sauvegarde et restauration avant maintenance. Ces clarifications ne constituent pas une réalisation. Aucun provisionnement ni contrôle Fedora/Rocky n’a été effectué. Les deux sources V3 disposent d’un export natif en CI ; l’inspection visuelle humaine reste à effectuer. La recette applicative et le scan Trivy du 25 novembre sur le commit `8fab9a429da217c13850c889af22982414864618` ont réussi ([CI](https://github.com/mathiasseguincadiche/OpsDesk/actions/runs/45708866746), [sécurité](https://github.com/mathiasseguincadiche/OpsDesk/actions/runs/45708866662)).
 
 **Correction du 26 novembre 2026 :** srv-admin porte l’administration, kubectl/Helm et k6 ; srv-k3s héberge Prometheus/Grafana et l’essai. Fedora conserve Terraform, Ansible, Vault et Git. Les preuves de conception antérieures sont historiques ; aucun déploiement réel.
 
@@ -58,16 +58,18 @@ Le 25 novembre 2026, **Architecture OpsDesk V3** remplace la V2 d’infrastructu
 
 | Élément | Avancement | Contrôle |
 | --- | --- | --- |
+| Recette personnelle sur le poste | Prévu | Non vérifié : les recettes sur runner et les captures historiques ne remplacent pas la qualification personnelle locale |
 | Fedora/KVM, 3 VM Rocky, Terraform, Ansible | Prévu | Non vérifié |
 | Docker Compose de production, rôles, DNS/TLS | Prévu | Non vérifié |
 | CI/CD personnelle, K3s | Prévu | Non vérifié |
 | Supervision, sauvegarde/restauration, maintenance | Prévu | Non vérifié |
+| Prolongement Microsoft Azure (après le laboratoire) | Prévu | Non vérifié : aucun provisionnement, compte, coût ni recette Azure attesté ; périmètre et coûts à confirmer avant création |
 
 La CI actuelle est un pipeline de **qualification du socle applicatif** ; elle n'enregistre aucune image dans GHCR et n'effectue aucun déploiement. La chaîne personnelle de livraison reste prévue, non vérifiée.
 
 ## Documentation technique
 
-Le dépôt contient les contrats, procédures, schémas techniques et résultats de qualification du produit. Les résultats historiques des 15 paires Draw.io/SVG contrôlées le 19 novembre 2026 demeurent datés : les schémas exclusivement pédagogiques ont été transférés dans Notion avec leurs sources. Une recette Chromium sur runner a vérifié un viewport mobile simulé, avec captures réelles ; l'affichage sur de véritables appareils mobiles reste non vérifié. Voir [schémas techniques](docs/diagrams/README.md) et [contrat applicatif](docs/contrat-applicatif.md).
+Le dépôt contient les contrats, procédures, schémas techniques et résultats de qualification du produit. Le wiki Notion privé conserve le référentiel pédagogique de compréhension et de transmission, exercices compris ; seules les preuves personnelles vérifiées et expurgées sont destinées au portfolio GitHub. Les résultats historiques des 15 paires Draw.io/SVG contrôlées le 19 novembre 2026 demeurent datés : les schémas exclusivement pédagogiques ont été transférés dans Notion avec leurs sources. Une recette Chromium sur runner a vérifié un viewport mobile simulé, avec captures réelles ; l'affichage sur de véritables appareils mobiles reste non vérifié. Voir [schémas techniques](docs/diagrams/README.md) et [contrat applicatif](docs/contrat-applicatif.md).
 
 ## Historique : application v1 (Flask)
 

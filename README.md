@@ -10,7 +10,7 @@ OpsDesk fournit un service de tickets composé d’un frontend React/nginx, d’
 
 | En place | À réaliser |
 | --- | --- |
-| Pile applicative conteneurisée et qualifiée sur runner Ubuntu. La validation du 22 novembre 2026 couvre les tests, la compilation et le parcours HTTP. | Laboratoire Fedora/Rocky, déploiement automatisé, livraison des images, supervision et reprise sur les VM. |
+| Pile applicative conteneurisée et qualifiée sur runner Ubuntu. La validation du 22 novembre 2026 couvre les tests, la compilation et le parcours HTTP. | Recette personnelle sur le poste, laboratoire Fedora/Rocky, déploiement automatisé, livraison des images, supervision et reprise ; puis transposition ciblée sur Microsoft Azure. |
 
 [![Parcours InfraOps OpsDesk V3 en six étapes](docs/images/opsdesk-presentation-v3.svg)](docs/presentation-projet-infraops-v3.md)
 
@@ -26,7 +26,7 @@ OpsDesk est mon projet personnel de professionnalisation en ingénierie DevOps, 
 
 ## Architecture
 
-L’architecture d’infrastructure V3, validée en conception le 25 novembre 2026, est corrigée le 26 novembre : pilotage Fedora, administration srv-admin et supervision Kubernetes. Fedora pilote Terraform et Ansible : trois VM Rocky seront provisionnées, amorcées par cloud-init puis configurées par SSH. `srv-app` héberge le service Compose, `srv-admin` l’administration, le diagnostic et les tests k6 ; `srv-k3s` la copie d’essai et la supervision Kubernetes. L’application reste en version 2. Fedora et ces trois VM constituent également l’intégralité du laboratoire d’apprentissage : aucune VM supplémentaire n’est prévue.
+L’architecture d’infrastructure V3, validée en conception le 25 novembre 2026, est corrigée le 26 novembre : pilotage Fedora, administration srv-admin et supervision Kubernetes. Fedora pilote Terraform et Ansible : trois VM Rocky seront provisionnées, amorcées par cloud-init puis configurées par SSH. `srv-app` héberge le service Compose, `srv-admin` l’administration, le diagnostic et les tests k6 ; `srv-k3s` la copie d’essai et la supervision Kubernetes. L’application reste en version 2. Fedora et ces trois VM constituent l’intégralité du **laboratoire local** d’apprentissage. Après sa qualification personnelle, une transposition ciblée et temporaire sur Microsoft Azure est prévue ; elle ne change pas cette architecture locale.
 
 <a href="docs/diagrams/architecture-globale-v3.svg"><img alt="Vue globale OpsDesk V3 avec l’hôte Fedora, trois VM Rocky, l’entrée HTTPS, les services internes, la supervision et les sauvegardes hors VM" src="docs/diagrams/architecture-globale-v3.svg"></a>
 
@@ -65,6 +65,8 @@ docker compose up -d --build
 
 Ouvrez [http://localhost:8080](http://localhost:8080) et choisissez un compte de démonstration. Un clone neuf démarre avec les réglages par défaut. La pile locale utilise des données fictives et n’expose ses ports que sur votre poste. Exécutez `docker compose down` pour l’arrêter en conservant les tickets.
 
+La première recette personnelle sur le poste (parcours ticket, sondes, journaux et persistance après redémarrage) précède la construction du laboratoire. Le succès du runner ne remplace pas cette vérification.
+
 [Guide de démarrage](docs/demarrage.md) · [Déploiement sur serveur](docs/reference-technique.md#déployer-avec-docker-compose-sur-un-serveur)
 
 ## Ce que montre ce projet
@@ -75,6 +77,7 @@ Ouvrez [http://localhost:8080](http://localhost:8080) et choisissez un compte de
 | Qualification applicative | 30 tests SQLite, 30 tests PostgreSQL, build frontend et contrôle HTTP Compose sur runner. [CI applicative](docs/ci-applicative.md) |
 | Exploitation applicative | Sondes, métriques Prometheus et journaux JSON. La reprise des conteneurs et la persistance ont été testées sur runner. [Points d’accès](docs/reference-technique.md#points-daccès-pour-lexploitation) · [Preuves](docs/preuves.md) |
 | Infrastructure personnelle | Provisionnement Terraform/Ansible, livraison GHCR par digest, exploitation Rocky, K3s, supervision et restauration à réaliser et à prouver sur le laboratoire. [État daté](STATUS.md) |
+| Microsoft Azure | Prolongement prévu après qualification locale : IaC, configuration, livraison d’un lot qualifié, contrôle et nettoyage sur une cible temporaire isolée. Aucun déploiement Azure réalisé. [Feuille de route](ROADMAP.md) |
 
 ## Documentation
 
@@ -85,7 +88,7 @@ Ouvrez [http://localhost:8080](http://localhost:8080) et choisissez un compte de
 | Examiner la sécurité et les résultats | [Sécurité](docs/securite.md) · [Preuves](docs/preuves.md) |
 | Consulter la version 1 | [Archives de la V1](legacy/) |
 
-La table d’adressage complète et la matrice de flux détaillée sont réservées au dossier privé Notion.
+Ce dépôt est le portfolio technique : architecture, décisions, code, documentation de reprise et preuves publiables. Le wiki Notion privé est le référentiel d’apprentissage, de compréhension et de transmission (cours, exercices, essais, corrigés, notes et preuves brutes) ; la table d’adressage complète et la matrice de flux détaillée y restent réservées.
 
 ## Contribuer ou reprendre le projet
 
