@@ -20,6 +20,8 @@ OpsDesk fournit un service de tickets composé d’un frontend React/nginx, d’
 
 Rendre le service reproductible, observable et restaurable. Chaque jalon associe un besoin, un choix technique et un contrôle à réaliser.
 
+[Voir les cinq preuves attendues du laboratoire](ROADMAP.md#jalon-de-démonstration-infraops) · [Consulter les résultats vérifiés](STATUS.md)
+
 ## Mon rôle dans ce projet
 
 OpsDesk est mon projet personnel de professionnalisation en ingénierie DevOps, spécialisé dans l’automatisation des infrastructures. Après quatre années en exploitation informatique, je souhaite mettre en pratique le provisionnement, la configuration, la livraison et l’exploitation d’un service. Je définis les objectifs et pilote le projet. Le socle applicatif, développé avec l’aide d’outils d’IA, sert de support ; la conception de la cible est validée et je construirai, qualifierai et documenterai personnellement son infrastructure. Les résultats effectivement obtenus seront distingués de ce qui reste à réaliser. [Provenance des travaux](docs/provenance.md) · [Preuves et limites](STATUS.md)
