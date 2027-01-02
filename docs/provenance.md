@@ -14,6 +14,7 @@ Ce document dit d'où vient chaque partie du dépôt, et ce qui revient à la r�
 | CI de qualification du socle et durcissements applicatifs | Contributions assistées ; tests et résultats traçables dans GitHub Actions | Fournis : distincts de la future chaîne personnelle de livraison |
 | Infrastructure : laboratoire, Terraform, Ansible, fichier Compose de production, CI de livraison, K3s, supervision, sauvegarde | **À construire, exécuter, vérifier et expliquer personnellement** | Réalisation à prouver par des résultats techniques datés ; infrastructure non réalisée |
 | Recette personnelle sur le poste et prolongement Microsoft Azure | À réaliser par l'apprenant ; Azure est retenu après qualification locale | Prévus ; aucune preuve personnelle ni ressource Azure attestée |
+| Outil d'entraînement au diagnostic : `scripts/lab/` | Produit avec l'aide d'un assistant d'IA | Fourni : il provoque une panne sur une copie jetable ; ni réalisation ni preuve personnelle |
 | Données de démonstration | Fictives : noms, adresses et tickets inventés | Aucune donnée réelle |
 
 ### Illustration de couverture GitHub

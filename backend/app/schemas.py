@@ -9,10 +9,13 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 
 def _aware(value: datetime | None) -> datetime | None:
-    # SQLite returns naive datetimes; everything is stored in UTC.
-    if value is not None and value.tzinfo is None:
+    # SQLite returns naive datetimes (stored in UTC). PostgreSQL returns aware ones in the
+    # session time zone: convert them, so the API always exposes the same instant in UTC.
+    if value is None:
+        return None
+    if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
-    return value
+    return value.astimezone(UTC)
 
 
 UTCDateTime = Annotated[datetime, AfterValidator(_aware)]
