@@ -140,6 +140,8 @@ PostgreSQL 17, une base, cinq tables applicatives et la table de suivi Alembic :
 | `login_throttle` | Compteur partagé des tentatives de connexion, sans conserver l'adresse en clair |
 | `alembic_version` | Révision du schéma lors des migrations |
 
+Les dates renvoyées par l'API sont exprimées en UTC (ISO 8601, suffixe `Z`), quel que soit le fuseau de la base ; l'interface les affiche dans le fuseau du navigateur.
+
 ## 14. Migrations
 
 Alembic versionne le schéma ; les deux révisions initiales sont livrées dans l'image API. Le mode développement crée les tables manquantes, mais en production l'API refuse de démarrer tant que la révision attendue est absente ou divergente. Appliquer et vérifier les migrations dans une opération dédiée, avec l'image de la version cible, sur une base identifiée et protégée. Ne pas exécuter une migration automatiquement dans chaque réplica. Consulter [Migrations versionnées](migrations.md) pour le cas d'une base vierge ou préexistante et la procédure de retour arrière.

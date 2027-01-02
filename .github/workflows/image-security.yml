@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Extraire les Dockerfiles de la révision à vérifier
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Vérifier la définition Compose
@@ -57,7 +57,7 @@ jobs:
             docker image inspect --format '{{.Id}} | {{json .RepoDigests}}' "$ref" >> scan-results/identifiants-images.txt
           done
       - name: Installer Trivy en version explicite
-        uses: aquasecurity/setup-trivy@a0e5e8d8f5936915ac0292775f38a64d6fabe7a7
+        uses: aquasecurity/setup-trivy@a0e5e8d8f5936915ac0292775f38a64d6fabe7a7 # main, après v0.3.1
         with:
           version: v0.76.2
           cache: true
@@ -84,7 +84,7 @@ jobs:
           PY
       - name: Conserver les rapports et les identifiants exacts
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: trivy-images-${{ github.sha }}
           path: scan-results/

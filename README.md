@@ -4,6 +4,18 @@
 
 **[Voir le parcours](#le-projet-en-30-secondes)** · **[Comprendre l’architecture](#architecture)** · **[Essayer l’application](#démarrage-rapide)** · **[Vérifier l’avancement](STATUS.md)** · **[Consulter la documentation](#documentation)**
 
+## Ma réalisation personnelle
+
+**Objectif :** construire et exploiter moi-même l'infrastructure de ce service. **État au 2 janvier 2027 : en préparation, aucune preuve personnelle à ce jour.** L'application et sa CI de qualification sont fournies : leurs résultats ne sont pas les miens.
+
+| Jalon | Contenu | Preuves |
+| --- | --- | --- |
+| 1 · Construire | Linux, Terraform, Ansible, Docker Compose en HTTPS | À venir |
+| 2 · Livrer | CI/CD, images par digest, copie d'essai K3s | À venir |
+| 3 · Exploiter | Supervision, sauvegarde et restauration, maintenance, incidents | À venir |
+
+L'architecture active est la **V3**. Les documents V2 et le dossier `legacy/` (V1) sont des archives.
+
 ## Le projet en 30 secondes
 
 OpsDesk fournit un service de tickets composé d’un frontend React/nginx, d’une API FastAPI et d’une base PostgreSQL. Il sert de support à un parcours d’ingénierie DevOps qui va du provisionnement Linux à la restauration des données.
