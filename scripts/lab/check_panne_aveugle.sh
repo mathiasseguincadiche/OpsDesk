@@ -27,7 +27,25 @@ jeton() {
     python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])'
 }
 
+# Les refus doivent survenir avant toute création de ressources ; aucune copie n'existe encore.
+if DOCKER_HOST=tcp://127.0.0.1:2375 "$outil" demarrer >"$PANNE_ETAT/refus-distant" 2>&1; then
+  echo 'Le moteur distant aurait dû être refusé' >&2; exit 1
+fi
+grep -q 'DOCKER_HOST distant' "$PANNE_ETAT/refus-distant"
+if PANNE_OUI=oui "$outil" supprimer >"$PANNE_ETAT/refus-suppression" 2>&1; then
+  echo 'La suppression sans propriétaire aurait dû être refusée' >&2; exit 1
+fi
+grep -q 'aucune copie créée' "$PANNE_ETAT/refus-suppression"
+[[ ! -e "$PANNE_ETAT/proprietaire" ]]
+echo 'PASS : contexte distant et suppression sans propriétaire refusés.'
+
 "$outil" demarrer
+[[ -f "$PANNE_ETAT/proprietaire" ]]
+for service in db backend frontend; do
+  id=$(docker compose --env-file /dev/null --project-directory "$ici/../.." -p opsdesk-panne -f "$ici/../../compose.yaml" ps -q "$service")
+  [[ $(docker inspect --format '{{.Config.Image}}' "$id") == localhost/opsdesk-panne/* ]]
+done
+echo 'PASS : images de diagnostic séparées de la pile principale.'
 for n in 1 2 3 4 5 6; do
   session=''
   if ((n >= 5)); then session=$(jeton); attendre 200 -H "Authorization: Bearer $session" "$URL/api/tickets"; fi
