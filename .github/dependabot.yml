@@ -1,5 +1,5 @@
-# Vérifier les dépendances chaque mardi (heure Martinique).
-# Les propositions de mise à jour restent soumises à revue et tests.
+# Mises à jour ordinaires suspendues : revue manuelle et tests avant évolution.
+# Les alertes et éventuelles PR de sécurité restent régies par les paramètres GitHub.
 version: 2
 updates:
   - package-ecosystem: "pip"
@@ -9,7 +9,7 @@ updates:
       day: "tuesday"
       time: "09:00"
       timezone: "America/Martinique"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "deps(backend)"
 
@@ -20,7 +20,7 @@ updates:
       day: "tuesday"
       time: "09:15"
       timezone: "America/Martinique"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "deps(frontend)"
 
@@ -31,6 +31,6 @@ updates:
       day: "tuesday"
       time: "09:30"
       timezone: "America/Martinique"
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "deps(actions)"
